@@ -30,7 +30,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         full_name=user.full_name,
         email=user.email,
         password=user.password,
-        role="admin"
+        role="patient"
     )
 
     db.add(new_user)

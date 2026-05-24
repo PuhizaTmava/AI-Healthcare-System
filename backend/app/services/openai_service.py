@@ -1,9 +1,13 @@
 import os
+from dotenv import load_dotenv
 from openai import OpenAI
 
-client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY")
-)
+load_dotenv()
+
+api_key = os.getenv("OPENAI_API_KEY")
+
+client = OpenAI(api_key=api_key)
+
 
 def ask_ai(question: str):
     try:
@@ -22,5 +26,7 @@ def ask_ai(question: str):
         )
 
         return response.choices[0].message.content
+
     except Exception:
         return "AI chatbot is temporarily unavailable because OpenAI API quota is not enabled."
+    
