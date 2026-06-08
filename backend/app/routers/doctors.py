@@ -40,7 +40,7 @@ def get_doctors(
     db: Session = Depends(get_db)
 ):
 
-    cache_key = f"doctors:{specialization}:{min_rating}"
+    cache_key = f"doctors:{specialization}:{min_rating}:{tenant_id}"
 
     try:
         cached_data = redis_client.get(cache_key)
@@ -49,7 +49,7 @@ def get_doctors(
             return json.loads(cached_data)
 
     except Exception:
-        cached_data = None
+        pass
 
     query = db.query(Doctor)
 
@@ -64,7 +64,9 @@ def get_doctors(
         )
 
     if tenant_id:
-    query = query.filter(Doctor.tenant_id == tenant_id)
+        query = query.filter(
+            Doctor.tenant_id == tenant_id
+        )
 
     doctors = query.all()
 
@@ -90,53 +92,3 @@ def get_doctors(
         pass
 
     return result
-
-
-@router.get("/{doctor_id}")
-def get_doctor_by_id(doctor_id: int, db: Session = Depends(get_db)):
-    doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
-
-    if not doctor:
-        raise HTTPException(status_code=404, detail="Doctor not found")
-
-    return doctor
-
-
-@router.delete("/{doctor_id}")
-def delete_doctor(
-    doctor_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)
-):
-    doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
-
-    if not doctor:
-        raise HTTPException(status_code=404, detail="Doctor not found")
-
-    db.delete(doctor)
-    db.commit()
-
-    return {"message": "Doctor deleted successfully"}
-
-
-@router.patch("/{doctor_id}")
-def update_doctor(
-    doctor_id: int,
-    updated_doctor: DoctorCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)
-):
-    doctor = db.query(Doctor).filter(Doctor.id == doctor_id).first()
-
-    if not doctor:
-        raise HTTPException(status_code=404, detail="Doctor not found")
-
-    doctor.full_name = updated_doctor.full_name
-    doctor.specialization = updated_doctor.specialization
-    doctor.phone = updated_doctor.phone
-    doctor.rating = updated_doctor.rating
-
-    db.commit()
-    db.refresh(doctor)
-
-    return doctor
