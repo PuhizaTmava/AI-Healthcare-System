@@ -36,6 +36,7 @@ def create_doctor(
 def get_doctors(
     specialization: Optional[str] = None,
     min_rating: Optional[float] = None,
+    tenant_id: Optional[int] = None,
     db: Session = Depends(get_db)
 ):
 
@@ -61,6 +62,9 @@ def get_doctors(
         query = query.filter(
             Doctor.rating >= min_rating
         )
+
+    if tenant_id:
+    query = query.filter(Doctor.tenant_id == tenant_id)
 
     doctors = query.all()
 

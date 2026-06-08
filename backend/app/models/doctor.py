@@ -1,5 +1,6 @@
 from sqlalchemy import Column, Integer, String, Float
 from app.database.db import Base
+from sqlalchemy import Column, Integer, String, Float, ForeignKey
 
 
 class Doctor(Base):
@@ -10,3 +11,4 @@ class Doctor(Base):
     specialization = Column(String, nullable=False)
     phone = Column(String, nullable=True)
     rating = Column(Float, default=0.0)
+    tenant_id = Column(Integer, ForeignKey("tenants.id"), nullable=True)
